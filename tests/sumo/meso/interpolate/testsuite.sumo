@@ -3,3 +3,6 @@ fcd-geo
 
 # small jam to have a valid queue in front of a tls
 queue_small_jam
+
+# with meso-ltm, the vehicles of a queue spilling back over several segments only move up once the start wave has reached them
+queue_spillback_ltm_fcd
