@@ -183,6 +183,11 @@ MSStateHandler::saveState(const std::string& file, SUMOTime step, bool usePrefix
             for (MESegment* s = MSGlobals::gMesoNet->getSegmentForEdge(*edge); s != nullptr; s = s->getNextSegment()) {
                 s->saveState(out);
             }
+            for (MSLane* const lane : edge->getLanes()) {
+                if (lane->hasApproaching()) {
+                    lane->saveState(out);
+                }
+            }
         } else {
             for (MSLane* const lane : edge->getLanes()) {
                 lane->saveState(out);
