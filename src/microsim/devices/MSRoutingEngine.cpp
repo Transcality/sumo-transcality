@@ -109,17 +109,29 @@ MSRoutingEngine::initWeightUpdate(SUMOTime lastAdaptation) {
         myAdaptationWeight = oc.getFloat("device.rerouting.adaptation-weight");
         const SUMOTime period = string2time(oc.getString("device.rerouting.period"));
         if (myAdaptationWeight < 1. && myAdaptationInterval > 0) {
-            SUMOTime nextAdaptation = -1;
-            if (lastAdaptation >= 0) {
-                nextAdaptation = lastAdaptation + myAdaptationInterval;
-            }
-            myEdgeWeightSettingCommand = new StaticCommand<MSRoutingEngine>(&MSRoutingEngine::adaptEdgeEfforts);
-            MSNet::getInstance()->getEndOfTimestepEvents()->addEvent(myEdgeWeightSettingCommand, nextAdaptation);
+            scheduleWeightUpdate(lastAdaptation);
         } else if (period > 0) {
             WRITE_WARNING(TL("Rerouting is useless if the edge weights do not get updated!"));
         }
         OptionsCont::createDeviceByOption("device.rerouting.output", "weights", "meandata_file.xsd");
+    } else if (lastAdaptation >= 0 && myEdgeWeightSettingCommand != nullptr) {
+        // Loading a state: the vehicles (and their routing devices) are parsed
+        // before the routingEngine element, so the update has already been
+        // scheduled for the load time. Restore the phase of the saved run.
+        static_cast<StaticCommand<MSRoutingEngine>*>(myEdgeWeightSettingCommand)->deschedule();
+        scheduleWeightUpdate(lastAdaptation);
     }
+}
+
+
+void
+MSRoutingEngine::scheduleWeightUpdate(SUMOTime lastAdaptation) {
+    SUMOTime nextAdaptation = -1;
+    if (lastAdaptation >= 0) {
+        nextAdaptation = lastAdaptation + myAdaptationInterval;
+    }
+    myEdgeWeightSettingCommand = new StaticCommand<MSRoutingEngine>(&MSRoutingEngine::adaptEdgeEfforts);
+    MSNet::getInstance()->getEndOfTimestepEvents()->addEvent(myEdgeWeightSettingCommand, nextAdaptation);
 }
 
 

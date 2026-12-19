@@ -85,6 +85,9 @@ public:
     /// @brief intialize period edge weight update
     static void initWeightUpdate(SUMOTime lastAdaption = - 1);
 
+    /// @brief schedule the next edge weight update following the given last update (or now if < 0)
+    static void scheduleWeightUpdate(SUMOTime lastAdaption);
+
     /// @brief initialize the edge weights if not done before
     static void initEdgeWeights(SUMOVehicleClass svc, SUMOTime lastAdaption = -1, int index = -1);
 
