@@ -86,6 +86,11 @@ state and must be loaded from input files. When loading vehicles from an
 input file that are already present in the simulation state, these
 vehicles are automatically ignored and loading proceeds without errors.
 
+The values collected by [edgeData (traffic measures)](Output/Lane-_or_Edge-based_Traffic_Measures.md) in the
+current interval are included in the state. When loading a state that was saved in the middle of an aggregation
+interval, the interval is continued and written in full (instead of being skipped). This is not yet supported for
+emission, noise and amitran measures or for edgeData with **trackVehicles**.
+
 # Random number generators (RNG)
 By default, the state of the [random number generators](Randomness.md) is not saved. Thus,
 simulations will behave differently from the original after being reloaded from a state.
