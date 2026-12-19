@@ -639,7 +639,11 @@ MSRouteHandler::closeVehicle() {
         // let's check whether this vehicle had to depart before the simulation starts
         if (!(myAddVehiclesDirectly || checkLastDepart()) || (myVehicleParameter->depart <= MSNet::getInstance()->getStateLoaderTime() && !myAmLoadingState)) {
             mySkippedVehicles.insert(myVehicleParameter->id);
-            if (route != nullptr && route->getID() == embeddedRouteID) {
+            // when loading a state, a vehicle with this id may already exist
+            // and still drive on the embedded route (restored from the state)
+            const SUMOVehicle* const existing = MSNet::getInstance()->getVehicleControl().getVehicle(myVehicleParameter->id);
+            if (route != nullptr && route->getID() == embeddedRouteID
+                    && (existing == nullptr || &existing->getRoute() != route.get())) {
                 route->checkRemoval();
             }
             return;
